@@ -119,3 +119,11 @@ resource "aws_network_acl" "data" {
 
   tags = { Name = "${var.name}-data" }
 }
+
+# Attached only so CloudFront VPC origins can be used. No route table sends
+# traffic here, so no subnet can reach the internet through it.
+resource "aws_internet_gateway" "this" {
+  count  = var.attach_internet_gateway ? 1 : 0
+  vpc_id = aws_vpc.this.id
+  tags   = { Name = "${var.name}-igw-unrouted" }
+}

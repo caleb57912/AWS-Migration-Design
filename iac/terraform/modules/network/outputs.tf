@@ -21,3 +21,7 @@ output "app_subnet_cidrs" {
 output "integration_subnet_cidrs" {
   value = aws_subnet.integration[*].cidr_block
 }
+
+output "vpc_cidr" {
+  value = aws_vpc.this.cidr_block
+}

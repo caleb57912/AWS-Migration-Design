@@ -17,3 +17,9 @@ variable "azs" {
     error_message = "The design requires exactly 3 Availability Zones."
   }
 }
+
+variable "attach_internet_gateway" {
+  description = "CloudFront VPC origins require an internet gateway on the VPC; no route ever points to it"
+  type        = bool
+  default     = false
+}
