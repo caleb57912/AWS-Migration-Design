@@ -47,7 +47,7 @@ This report recommends migrating to AWS with a design built around three outcome
 
 | Outcome | How the design delivers it |
 |---|---|
-| 🔐 **Patient data stays protected** | Eight-account landing zone, data classification enforced at creation, no internet door into any network holding PHI, inspected egress, zero-trust remote access, encryption everywhere, and continuous HIPAA evidence |
+| 🔐 **Patient data stays protected** | Eight-account landing zone, data classification enforced at creation, no route to the internet from any network holding PHI, inspected egress, zero-trust remote access, encryption everywhere, and continuous HIPAA evidence |
 | 🟢 **Clinics stay online** | Every tier across three Availability Zones; the EHR recovers in another region within **4 hours with about 1 minute of data loss** |
 | 💲 **Spend stays visible** | **$6,645/month (~$79,700/year)** steady state, tracked per clinic and per application through mandatory tags |
 
@@ -103,7 +103,7 @@ This report recommends migrating to AWS with a design built around three outcome
 │  Integration   HL7 interface engine (active/passive, NLB)       │
 │  Data          Aurora PostgreSQL (writer + reader · KMS)        │
 │                                                                 │
-│  No internet gateway in any VPC that holds PHI                  │
+│  No route to the internet from any subnet that holds PHI        │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
 ┌──────────────────────── Network account ────────────────────────┐
@@ -173,7 +173,7 @@ A separate `Compliance` tag (`hipaa`, `pci`, `none`) records which rulebook appl
 | Availability Zones | Three in every environment | Losing one zone still leaves redundancy |
 | IP plan | VPC IPAM; clinic range reserved | Overlapping ranges can't be fixed without a rebuild |
 | Workload tiers | App · Integration · Data | The interface engine reads every HL7 message, so it gets its own fenced tier |
-| Internet doors | **None** in workload VPCs | All inbound comes through CloudFront; all outbound through the inspected egress VPC |
+| Internet routes | **None** from workload subnets (the gateway CloudFront VPC origins require has no routes) | All inbound comes through CloudFront; all outbound through the inspected egress VPC |
 | Hub | Transit Gateway in the Network account | One connection per VPC and clinic; route tables keep Prod, Staging, and Dev apart |
 | Flagship clinic | Direct Connect with VPN running over it, plus an internet VPN backup | Fast, steady link where imaging volume is; VPN supplies encryption that Direct Connect lacks |
 | Other clinics | Site-to-Site VPN | Encrypted over existing internet; enough for occasional studies |

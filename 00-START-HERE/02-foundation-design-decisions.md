@@ -12,7 +12,7 @@
 | Enforcement | Prevent and detect: tag policy, an SCP that blocks unlabeled data resources, Config rules, and ABAC on PHI |
 | Tags | Eight required tags: `Environment`, `Owner`, `CostCenter`, `Application`, `DataClass`, `Compliance`, `BackupPolicy`, `ManagedBy` |
 | Regions | us-west-2 primary, us-east-1 DR, every other region blocked |
-| VPCs | Three AZs in every environment; IPAM-managed ranges; app, integration, and data tiers with no internet gateway in any VPC holding PHI |
+| VPCs | Three AZs in every environment; IPAM-managed ranges; app, integration, and data tiers with no route to the internet from any subnet holding PHI |
 | Connectivity | Transit Gateway hub; Direct Connect with VPN over it at the flagship clinic; Site-to-Site VPN at the other seven |
 | Egress and inspection | Centralized egress with Network Firewall allow-listing; inspection on clinic and inter-VPC traffic |
 | Filtering | Security groups referencing each other, baseline NACLs at tier boundaries |

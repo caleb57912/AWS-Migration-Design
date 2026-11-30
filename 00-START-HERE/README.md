@@ -10,7 +10,7 @@
 
 ## ⏱️ The project in 60 seconds
 
-I designed a migration to AWS for **Bayou Clinic Partners**, a fictional network of 8 outpatient clinics, and then built it in code. Patient data is encrypted and locked down, every tier runs across two Availability Zones, imaging moves to AWS HealthImaging, and every architecture choice is written down with the alternative I rejected.
+I designed a migration to AWS for **Bayou Clinic Partners**, a fictional network of 8 outpatient clinics, and then built it in code. Patient data is encrypted and locked down, every tier runs across three Availability Zones, imaging moves to AWS HealthImaging, and every architecture choice is written down with the alternative I rejected.
 
 The design is written in Terraform. A slice of it is deployed live, tested by breaking it on purpose, and then torn down.
 
@@ -36,3 +36,4 @@ Each step I completed, in order. Each entry has a short summary; the [deep dives
 | 02 | [Foundation design decisions](02-foundation-design-decisions.md) | 1 · Design | ✅ Accounts through workload placement decided |
 | 03 | [Full design review](03-full-design-review.md) | 1 · Design | ✅ Every layer decided |
 | 04 | [Cost estimate](04-cost-estimate.md) | 1 · Design | ✅ $6,645/month adjusted, every line sourced |
+| 05 | [Terraform and the live slice](05-terraform-slice.md) | 2 · Build | ✅ Deployed, 8 tests passed, destroyed |

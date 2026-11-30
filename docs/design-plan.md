@@ -105,7 +105,7 @@ A second tag, `Compliance` (`hipaa`, `pci`, `none`), says which rulebook applies
 |---|---|---|
 | IP plan | AWS VPC IPAM with pools per region and environment; clinic range `10.20.0.0/16` reserved | Overlapping ranges break routing and can't be fixed without a rebuild; IPAM makes overlap impossible across accounts |
 | Availability Zones | Three, in every environment | Survives an AZ outage and still has redundancy; Staging and Dev behave like Prod, so tests there prove something |
-| Workload VPC tiers | **App** · **Integration** · **Data**, one subnet per AZ (9 subnets) | The integration tier fences off the interface engine, which talks to every system and the clinics. No public tier: the load balancer is private and NAT is centralized, so no VPC holding PHI has an internet gateway |
+| Workload VPC tiers | **App** · **Integration** · **Data**, one subnet per AZ (9 subnets) | The integration tier fences off the interface engine, which talks to every system and the clinics. No public tier: the load balancer is private and NAT is centralized, so no subnet holding PHI has a route to the internet. The VPC carries an internet gateway only because CloudFront VPC origins require one; no route table points to it |
 | Egress VPC (Network account) | Public subnets for NAT, firewall subnets for Network Firewall | The only place in the organization with an internet door |
 
 ### Connectivity
@@ -340,25 +340,39 @@ Every environment uses the same Terraform modules with a small per-environment s
 
 ## 18. Live deploy slice ✅
 
-Deployed in us-west-2 from the Terraform for a few hours, verified, screenshotted, and destroyed. Budget alerts at $10, hard limit $20.
+Deployed in us-west-2 from Terraform, tested by breaking it on purpose, and removed with `terraform destroy` (67 resources). Budget alerts at $10 and $20; alerts notify but don't stop spending. Evidence: [`screenshots/build-log/05-terraform`](../screenshots/build-log/05-terraform).
 
 | Built | Proves |
 |---|---|
-| Workload VPC: three AZs, app, integration, and data subnets, no internet gateway, no NAT | No internet door where PHI lives |
-| VPC endpoints (Systems Manager, CloudWatch Logs, Secrets Manager) and S3 gateway endpoint | Servers run and patch with no internet path |
-| CloudFront (VPC origin) and WAF in front of a private ALB and an Auto Scaling group (minimum 3 × t3.micro) | The load balancer has no public address |
-| Aurora PostgreSQL writer and reader, CMK-encrypted | Multi-AZ failover |
-| S3 bucket with KMS, versioning, Object Lock (governance), Block Public Access | Encryption and immutability enforced |
-| CloudTrail, GuardDuty, AWS Config required-tags rule, budget alarms | Detection and tagging enforcement |
+| Workload VPC: three AZs; app, integration, and data subnets; no NAT; no route to the internet | No internet path where PHI lives |
+| Internet gateway attached with no routes | Required by CloudFront VPC origins; no subnet can use it |
+| Data-tier NACL: only app and integration subnets on 5432, with return ports | Stateless boundary in front of the database |
+| S3 gateway endpoint | Private path to S3 |
+| CloudFront (VPC origin) and WAF (managed rules, rate limit) in front of an internal ALB that admits only CloudFront's VPC origin security group | The load balancer has no public address |
+| Auto Scaling group, 3 × t3.micro, one per AZ, IMDSv2, EBS encryption on by default | Self-healing compute |
+| Aurora PostgreSQL 16 writer and reader in two AZs, CMK-encrypted, TLS forced, password in Secrets Manager | Multi-AZ failover |
+| S3 documents bucket: KMS by default, policy denies other encryption, versioning, Object Lock, Block Public Access | Encryption and immutability enforced |
+| CloudTrail (multi-region, log file validation), GuardDuty, AWS Config required-tags rule | Detection, audit, and tag enforcement |
 
 | Left out | Why |
 |---|---|
 | Control Tower, extra accounts | Account-level; documented instead |
 | Direct Connect, VPN, Verified Access | Need clinic hardware or an identity provider |
 | Network Firewall, Transit Gateway | Cost and multi-account scope |
+| Session Manager interface endpoints | No admin access was needed; the slice had no way in at all |
 | HealthImaging, interface engine | Not needed to prove network, security, and HA; engine licensing |
 
-**Proof points:** app loads through CloudFront while the ALB shows scheme internal · terminated instance replaced by Auto Scaling · Aurora failover with the app still working · unencrypted upload and public-access change both denied · hand-made untagged resource flagged by Config · CloudTrail shows every test action · GuardDuty sample findings · `terraform destroy` and a teardown check showing nothing billable remains.
+| Proof point | Result |
+|---|---|
+| Portal through CloudFront | Loaded over HTTPS; responses rotated across AZs |
+| ALB is private | DNS returned only 10.10.x.x addresses; a direct request timed out |
+| Server failure | Terminated instance replaced in the same AZ; portal stayed up |
+| Database failure | Forced failover swapped writer and reader in under a minute |
+| Request flood | WAF rate limit returned 403 to all 400 requests on the second run |
+| Threat detection | GuardDuty sample findings, including a linked attack sequence mapped to MITRE ATT&CK |
+| Untagged resource | Config flagged a hand-made security group, plus two that AWS created |
+| Audit trail | CloudTrail recorded every action, including a failed terminate attempt |
+| Teardown | `terraform destroy` removed all 67 resources |
 
 ## 19. Architecture decision records
 

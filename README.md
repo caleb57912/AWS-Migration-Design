@@ -4,7 +4,7 @@
 
 **Migrating a regional healthcare clinic network from on-premises servers to a secure, highly available AWS architecture.**
 
-<img src="https://img.shields.io/badge/Status-Phase_1:_Design-F2A900?style=for-the-badge">
+<img src="https://img.shields.io/badge/Status-Phase_5:_Present-F2A900?style=for-the-badge">
 <img src="https://img.shields.io/badge/Cloud-AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white">
 <img src="https://img.shields.io/badge/IaC-Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white">
 <img src="https://img.shields.io/badge/HIPAA-Aligned_Design-0A7E8C?style=for-the-badge">
@@ -16,7 +16,9 @@
 > ### 👋 Start here: [**00-START-HERE →**](00-START-HERE/)
 > The project in 60 seconds, what to read in order, and the build log: every step I've completed, with the decisions, issues and fixes behind each one.
 >
-> - **Phase 1 Design 🔄** every layer decided; cost estimate done at $6,645/month; diagram and ADRs next
+> - **Phase 1 Design ✅** every layer decided; cost estimate, diagram, and 13 ADRs
+> - **Phase 4 Deploy ✅** slice deployed from Terraform, 8 failure and security tests passed, destroyed
+> - **Phase 5 Present 🔄** slide deck and recorded briefing
 
 ## 🎯 Mission
 
@@ -59,7 +61,7 @@ This is my final project for INTE 3600. The brief asks for a conceptual design, 
 │  Integration   HL7 interface engine                             │
 │  Data          Aurora PostgreSQL (3 AZs · KMS)                  │
 │                                                                 │
-│  No internet gateway in any VPC that holds PHI                  │
+│  No route to the internet from any subnet that holds PHI        │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
 ┌──────────────────────── Network account ────────────────────────┐
@@ -111,14 +113,14 @@ Imaging device → Clinic DICOM router → Direct Connect or VPN → AWS HealthI
 
 | Tool | Purpose | Status |
 |---|---|---|
-| draw.io | Architecture diagram | 🔜 Planned |
+| draw.io | Architecture diagram: [prod workload, org network, DR](diagrams) | ✅ Done |
 | AWS Pricing Calculator | Monthly cost estimate: [**$6,645/month**](docs/cost/README.md) | ✅ Done |
-| Terraform | Primary IaC: the full design, used for the live deploy | 🔜 Planned |
+| Terraform | Primary IaC: bootstrap, 6 modules, and the live slice ([build log 05](00-START-HERE/05-terraform-slice.md)) | ✅ Built |
 | AWS CloudFormation | Network layer, written for comparison | 🔜 Planned |
 | AWS CDK | Network layer, written for comparison | 🔜 Planned |
 | Checkov + TFLint | IaC security and lint scanning | 🔜 Planned |
 | GitHub Actions | Runs every scanner on each push | 🔜 Planned |
-| AWS Budgets + CloudWatch billing alarm | Deploy cost guardrail | 🔜 Planned |
+| AWS Budgets | Deploy cost guardrail at $10 and $20 | ✅ Built |
 
 ## 🧭 Roadmap
 
@@ -134,10 +136,10 @@ Imaging device → Clinic DICOM router → Direct Connect or VPN → AWS HealthI
 - [x] Design plan drafted
 - [x] Design review: every layer decided
 - [x] Cost estimate
-- [ ] Phase 1: Design
-- [ ] Phase 2: Diagram
-- [ ] Phase 3: IaC
-- [ ] Phase 4: Deploy
+- [x] Phase 1: Design
+- [x] Phase 2: Diagram
+- [ ] Phase 3: IaC (Terraform ✅; CloudFormation and CDK network layer to come)
+- [x] Phase 4: Deploy
 - [ ] Phase 5: Present
 
 ## 📁 Repository map
