@@ -2,7 +2,9 @@
 
 One file per major decision: the context, the options, what I chose, and why. Copy [`template.md`](template.md) to start a new one.
 
-✅ accepted · ✅ under review · 🔜 not started
+[← Back to the project README](../../README.md)
+
+✅ accepted. These record design decisions; what is actually built is listed in the [project README](../../README.md#what-is-built-and-what-is-design-only).
 
 | ADR | Decision | Alternative compared | Status |
 |---|---|---|---|

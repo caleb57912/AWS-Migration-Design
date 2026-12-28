@@ -17,7 +17,9 @@ The environment spans eight accounts and two regions, and Prod, Staging, and Dev
 
 ## Decision
 
-Option A for the whole build. The network layer is also written in CloudFormation and CDK (Python) for comparison, validated in CI, and not deployed.
+Option A for the whole build. The network layer will also be written in CloudFormation and CDK (Python) for comparison, validated in CI, and not deployed.
+
+**Build status:** the Terraform slice is built and tested. The CloudFormation and CDK versions and CI are planned.
 
 ## Why
 

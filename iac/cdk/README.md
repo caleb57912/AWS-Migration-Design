@@ -1,3 +1,5 @@
 # AWS CDK
 
-The network layer as an AWS CDK app, checked with `cdk synth`. Not deployed.
+Planned: the network layer as an AWS CDK (Python) app, checked with `cdk synth` and not deployed. No code is written yet.
+
+[← Back to infrastructure as code](../README.md)

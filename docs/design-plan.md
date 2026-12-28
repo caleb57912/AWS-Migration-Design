@@ -2,7 +2,7 @@
 
 The master plan for the Bayou Clinic Partners migration. Every foundation in the design is listed here with the reason it exists. Deeper reasoning for the biggest choices lives in [`adr/`](adr). The clinical workflow these choices support is in the [healthcare data primer](healthcare-data-primer.md).
 
-**Status:** ✅ All layers decided (layers 1–5.1 chosen option by option; later layers adopted from recommendations)
+**Status:** ✅ All layers decided (layers 1–5.1 chosen option by option; later layers adopted from recommendations). ✅ on a section means the decision is made, not that it is built. What is built is in [section 18](#18-live-deploy-slice-) and the [project README](../README.md#what-is-built-and-what-is-design-only).
 
 ## 1. Scenario and assumptions ✅
 
@@ -160,7 +160,7 @@ A second tag, `Compliance` (`hipaa`, `pci`, `none`), says which rulebook applies
 
 | Workload | Choice | Why |
 |---|---|---|
-| EHR and patient portal | The clinic's licensed vendor EHR, replatformed: app servers to EC2, database to RDS; the portal is the EHR's built-in module | Vendor software can't be rewritten; managed services go around it. A SaaS EHR was rejected because it leaves little control over PHI hosting and integration |
+| EHR and patient portal | The clinic's licensed vendor EHR, replatformed: app servers to EC2, database to Aurora; the portal is the EHR's built-in module | Vendor software can't be rewritten; managed services go around it. A SaaS EHR was rejected because it leaves little control over PHI hosting and integration |
 | RIS and modality worklist | The EHR's radiology module | Outpatient X-ray and ultrasound don't need a separate RIS; fewer systems means fewer interfaces to secure. HealthImaging stores images but doesn't schedule exams |
 | Interface engine | Integration tier | Routes HL7 to labs, billing, and partners; isolated because it can read every message |
 | DICOM ingest | Store-and-forward router at each clinic, sending STOW-RS straight to HealthImaging over Direct Connect or VPN | A broken link delays images instead of stopping exams; unencrypted classic DICOM never leaves the clinic LAN |
@@ -322,9 +322,11 @@ Outside AWS: clinic routers, firewalls, workstations, and imaging devices belong
 | **Staging** | Dress rehearsal; same shape as Prod | De-identified (all 18 identifiers removed) | Smaller instances, runs during test windows |
 | **Dev** | Building and testing | Synthetic only | Aurora Serverless v2, nights-and-weekends schedule |
 
-Every environment uses the same Terraform modules with a small per-environment settings file, and changes flow Dev → Staging → Prod.
+By design, every environment uses the same Terraform modules with a small per-environment settings file, and changes flow Dev → Staging → Prod.
 
 ## 17. Infrastructure as code ✅
+
+Built so far: Terraform bootstrap, six modules, and the slice. The Network-account hub, Prod, Staging, and Dev environments, CloudFormation and CDK versions, scanning, and CI are planned.
 
 | Foundation | Choice | Why | Alternative rejected |
 |---|---|---|---|

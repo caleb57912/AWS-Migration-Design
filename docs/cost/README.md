@@ -21,7 +21,7 @@
 |---|---|
 | 📄 **Calculator export (CSV)** | [`pricing-calculator-export.csv`](pricing-calculator-export.csv) |
 | 📑 **Calculator estimate (PDF)** | [`pricing-calculator-estimate.pdf`](pricing-calculator-estimate.pdf) |
-| 🔗 **Live estimate** | `<share link to be added>` |
+| 🔗 **Live estimate** | Not published yet; use the CSV or PDF |
 | 🧭 **Design behind the numbers** | [Design Plan](../design-plan.md) |
 
 ## Contents
@@ -308,7 +308,7 @@ Every default below favored spending more. Catching them is the difference betwe
 
 ## 🎚️ Optimization levers
 
-Ranked by effort versus savings. None are in the estimate; each is a tested, reversible option.
+Ranked by effort versus savings. None are in the estimate, and none have been tested.
 
 | Lever | Est. savings | Trade-off |
 |---|---:|---|

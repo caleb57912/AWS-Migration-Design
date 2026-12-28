@@ -42,7 +42,7 @@ aws ec2 create-security-group --group-name untagged-test --description "hand-mad
 
 ## Evidence
 
-All screenshots are in [`screenshots/build-log/05-terraform`](../../screenshots/build-log/05-terraform), with the account number redacted.
+All screenshots are in [`screenshots/build-log/05-terraform`](../../screenshots/build-log/05-terraform).
 
 | # | Shows |
 |---|---|
