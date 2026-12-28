@@ -12,7 +12,7 @@ One module per layer of the design. Six are built and used by the [slice](../env
 | `security` | KMS key with rotation, log bucket, CloudTrail, GuardDuty (optional), AWS Config with a required-tags rule |
 | `compute` | Internal Application Load Balancer, launch template (IMDSv2, encrypted disk), Auto Scaling group across three AZs, and the load balancer and app security groups |
 | `database` | Aurora PostgreSQL 16 writer and reader in two AZs, KMS encryption, required TLS, a password held in Secrets Manager, and the database security group |
-| `storage` | S3 document bucket with KMS encryption, a policy that refuses other encryption, versioning, Object Lock, Intelligent-Tiering, Block Public Access |
+| `storage` | S3 document bucket with KMS encryption, a policy that refuses uploads that don't name that KMS key, versioning, Object Lock, Intelligent-Tiering, Block Public Access |
 | `edge` | AWS WAF, CloudFront distribution, VPC origin, and the rule that lets only CloudFront reach the load balancer |
 
 ## Planned
