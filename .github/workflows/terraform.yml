@@ -1,0 +1,58 @@
+name: Terraform
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  format-and-validate:
+    name: Format and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [bootstrap, environments/slice]
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff iac/terraform
+      - name: Validate
+        working-directory: iac/terraform/${{ matrix.folder }}
+        run: |
+          terraform init -backend=false -lockfile=readonly
+          terraform validate
+
+  module-tests:
+    name: Test ${{ matrix.module }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [network, security, storage, compute, database, edge]
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+      - name: Run the module's tests with a mock AWS
+        working-directory: iac/terraform/modules/${{ matrix.module }}
+        run: |
+          terraform init -backend=false
+          terraform test
