@@ -10,17 +10,17 @@ run "each_tier_gets_its_own_blocks" {
   command = plan
 
   assert {
-    condition     = aws_subnet.app[*].cidr_block == tolist(["10.10.0.0/20", "10.10.16.0/20", "10.10.32.0/20"])
+    condition     = tolist(aws_subnet.app[*].cidr_block) == tolist(["10.10.0.0/20", "10.10.16.0/20", "10.10.32.0/20"])
     error_message = "App subnets must use blocks 0 to 2."
   }
 
   assert {
-    condition     = aws_subnet.integration[*].cidr_block == tolist(["10.10.48.0/20", "10.10.64.0/20", "10.10.80.0/20"])
+    condition     = tolist(aws_subnet.integration[*].cidr_block) == tolist(["10.10.48.0/20", "10.10.64.0/20", "10.10.80.0/20"])
     error_message = "Integration subnets must use blocks 3 to 5."
   }
 
   assert {
-    condition     = aws_subnet.data[*].cidr_block == tolist(["10.10.96.0/20", "10.10.112.0/20", "10.10.128.0/20"])
+    condition     = tolist(aws_subnet.data[*].cidr_block) == tolist(["10.10.96.0/20", "10.10.112.0/20", "10.10.128.0/20"])
     error_message = "Data subnets must use blocks 6 to 8."
   }
 }

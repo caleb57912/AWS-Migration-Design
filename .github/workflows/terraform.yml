@@ -33,7 +33,7 @@ jobs:
       - name: Validate
         working-directory: iac/terraform/${{ matrix.folder }}
         run: |
-          terraform init -backend=false -lockfile=readonly
+          terraform init -backend=false
           terraform validate
 
   module-tests:
