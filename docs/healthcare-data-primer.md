@@ -871,13 +871,13 @@ GET /fhir/DiagnosticReport?based-on=ServiceRequest/ORD445566   (the report)
 
 ## 9. How this lines up with the AWS design
 
-Facts that bear on decisions still open in the [design plan](design-plan.md). These are inputs, not choices.
+Facts that fed the decisions in the [design plan](design-plan.md), and what I chose.
 
 - **AWS HealthImaging speaks DICOMweb, not DIMSE.** It supports STOW-RS import (added July 2025), QIDO-RS search (May 2025) and WADO-RS retrieve. Clinic X-ray and ultrasound units send C-STORE, so something at each clinic (or in the VPC) has to translate C-STORE into STOW-RS. That's the role of the DICOM router already in the design plan.
-- **The RIS / modality worklist is not something HealthImaging does.** MWL and MPPS come from the RIS (or the EHR's radiology module). Decide whether that lives inside the EHR app or as a separate service.
-- **HL7 v2 needs an interface engine somewhere.** MLLP is TCP, so it can run on EC2 or ECS in the private app subnet, reached over the Site-to-Site VPN, which also covers encryption in transit.
+- **The RIS / modality worklist is not something HealthImaging does.** MWL and MPPS come from the RIS (or the EHR's radiology module). I chose the EHR's radiology module.
+- **HL7 v2 needs an interface engine somewhere.** MLLP is TCP, so it runs on EC2 in its own private integration tier behind a Network Load Balancer. Clinics reach it over TLS through the VPN.
 - **FHIR has a managed option:** AWS HealthLake is a FHIR R4 data store. It's optional for a design at this scale.
-- **Encryption story for the rubric:** VPN (IPsec) for clinic to AWS, TLS on every HTTPS endpoint, KMS keys on HealthImaging, S3 and RDS, and CloudTrail for the audit trail.
+- **Encryption story for the rubric:** VPN (IPsec) for clinic to AWS, TLS on every HTTPS endpoint, KMS keys on HealthImaging, S3 and Aurora, and CloudTrail for the audit trail.
 
 ## Sources
 

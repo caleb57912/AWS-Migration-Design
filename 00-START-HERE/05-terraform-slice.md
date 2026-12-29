@@ -1,15 +1,15 @@
 # 05 · Terraform and the live slice
 
 **Phase:** 2 · Build
-**Result:** ✅ The design written as Terraform modules, a production-shaped slice deployed to us-west-2, eight failure and security tests passed, and all 67 resources destroyed. Full record: [deep dive](deep-dives/05-terraform-slice.md)
+**Result:** ✅ The core of the design written as Terraform modules, a production-shaped slice deployed to us-west-2, eight failure and security tests passed, and all 67 resources destroyed. Full record: [deep dive](deep-dives/05-terraform-slice.md)
 
 ## What I built
 
 - `bootstrap/`: encrypted, versioned S3 bucket for remote state and budget alerts at $10 and $20
-- Seven modules: `network`, `security`, `storage`, `compute`, `database`, `edge`, plus the slice environment that wires them together
+- Six modules: `network`, `security`, `storage`, `compute`, `database`, `edge`, plus the slice environment that wires them together
 - A private 3-AZ workload VPC with app, integration, and data tiers and no route to the internet
 - CloudFront and WAF in front of an internal ALB, an Auto Scaling group across three AZs, Aurora PostgreSQL with a writer and reader, a KMS-encrypted document bucket with Object Lock, and CloudTrail, GuardDuty, and Config
-- IAM Identity Center sign-in for the CLI, so no access keys were used
+- IAM Identity Center sign-in for the CLI, so the build didn't need access keys
 
 ## Tests
 
@@ -39,7 +39,7 @@
 
 | Decision | Why |
 |---|---|
-| Slice first, written as reusable modules | Real results early, and the same modules build Prod and Dev |
+| Slice first, written as reusable modules | Real results early, and the same modules can build Prod and Dev later |
 | Remote state with native S3 locking | State holds sensitive values and two applies must never run at once |
 | Random suffix on the state bucket name | The name can be committed without exposing the account number |
 | SSE-S3 on log and state buckets, KMS on PHI | Customer managed keys where the data class requires them |

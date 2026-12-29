@@ -1,11 +1,24 @@
 # Terraform
 
-The full design. Modules hold reusable building blocks; environments wire them together with environment-specific settings.
+Reusable modules and the environment that wires them together. The slice is built and was deployed; `dev` and `prod` are planned.
 
-| Folder | What's inside |
-|---|---|
-| [`bootstrap/`](bootstrap) | The encrypted S3 bucket that stores Terraform state, created once before anything else |
-| [`modules/`](modules) | One module per layer of the design |
-| [`environments/prod/`](environments/prod) | Full production design, validated with `terraform plan` only |
-| [`environments/dev/`](environments/dev) | Scaled-down dev design, validated with `terraform plan` only |
-| [`environments/slice/`](environments/slice) | The live deploy slice: applied, verified, then destroyed |
+[← Back to infrastructure as code](../README.md)
+
+| Folder | What's inside | Status |
+|---|---|---|
+| [`bootstrap/`](bootstrap/README.md) | The encrypted S3 bucket that stores Terraform state, and the budget alerts; created once before anything else | ✅ Built |
+| [`modules/`](modules/README.md) | One module per layer of the design | ✅ 6 built · 🔜 3 planned |
+| [`environments/slice/`](environments/slice/README.md) | The live deploy slice | ✅ Applied, verified, destroyed |
+| [`environments/dev/`](environments/dev/README.md) | Scaled-down dev design | 🔜 Planned |
+| [`environments/prod/`](environments/prod/README.md) | Full production design | 🔜 Planned |
+
+## Check the code
+
+Needs Terraform 1.10 or later and no AWS account. Run from this folder:
+
+```bash
+terraform fmt -check -recursive
+cd environments/slice
+terraform init -backend=false
+terraform validate
+```

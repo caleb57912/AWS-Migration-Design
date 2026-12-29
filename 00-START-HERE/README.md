@@ -6,13 +6,15 @@
 
 </div>
 
+[← Back to the project README](../README.md)
+
 ---
 
 ## ⏱️ The project in 60 seconds
 
-I designed a migration to AWS for **Bayou Clinic Partners**, a fictional network of 8 outpatient clinics, and then built it in code. Patient data is encrypted and locked down, every tier runs across three Availability Zones, imaging moves to AWS HealthImaging, and every architecture choice is written down with the alternative I rejected.
+I designed a migration to AWS for **Bayou Clinic Partners**, a fictional network of 8 outpatient clinics, then built and tested part of it in code. In the design, patient data is encrypted and locked down, every tier runs across three Availability Zones, imaging moves to AWS HealthImaging, and every architecture choice is written down with the alternative I rejected.
 
-The design is written in Terraform. A slice of it is deployed live, tested by breaking it on purpose, and then torn down.
+The core of the design is written as six Terraform modules. I deployed them as a live slice, tested it by breaking it on purpose, and then tore it down. The rest, such as the landing zone, clinic links, and medical imaging, is designed but not coded.
 
 ## 🧭 Read in this order
 
@@ -22,9 +24,9 @@ The design is written in Terraform. A slice of it is deployed live, tested by br
 | 1 | [Design Plan](../docs/design-plan.md) | Every foundation in the design and the reason behind it |
 | 2 | [Architecture diagram](../diagrams) | The whole system on one page |
 | 3 | [Decision records](../docs/adr) | The trade-offs, and the alternatives I compared |
-| 4 | [Terraform](../iac/terraform) | The design as working code |
-| 5 | [Deploy evidence](../deploy-evidence) | Proof the deployed slice survives failures |
-| 6 | [Presentation](../presentation) | The stakeholder briefing |
+| 4 | [Terraform](../iac/terraform) | The deployed slice as working code |
+| 5 | [Deploy evidence](../deploy-evidence) | Test results from the deployed slice |
+| 6 | [Presentation](../presentation) | The stakeholder briefing (planned) |
 
 ## 📒 Build log
 
